@@ -52,7 +52,7 @@
         .main-header p { color: #a07a5a; font-size: 1rem; margin-top: 0.3rem; font-weight: 500; font-family: 'IBM Plex Sans Arabic', sans-serif; }
 
         .stats-grid {
-            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.8rem;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;
             margin-bottom: 1.8rem; border-bottom: 2px solid #3d2a1a; padding-bottom: 1.2rem;
         }
         .stat-card {
@@ -76,9 +76,61 @@
         .stat-card.objected .stat-number { color: #4a8a6a; }
         .stat-card.objected:hover { border-color: #6aaa8a; background: #0f2a1a; }
 
+        .stat-card.executed { background: #1a0a0a; border-color: #5a2a2a; }
+        .stat-card.executed .stat-number { color: #c04a3a; }
+        .stat-card.executed:hover { border-color: #8a3a3a; background: #2a1010; }
+
         .stat-card.confirmed { background: #111111; border-color: #4a4a4a; }
         .stat-card.confirmed .stat-number { color: #8a8a8a; }
         .stat-card.confirmed:hover { border-color: #6a6a6a; background: #1a1a1a; }
+
+        /* ========== أقسام قابلة للطي (Dropdown) ========== */
+        .sections-wrapper { display: flex; flex-direction: column; gap: 1rem; }
+
+        .section-collapse {
+            background: #0f0805; border-radius: 12px; border: 1px solid #6d4a2a;
+            overflow: hidden; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+        .section-header {
+            width: 100%; background: linear-gradient(135deg, #1a0f08, #0f0805);
+            border: none; cursor: pointer; padding: 0.9rem 1.1rem;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 0.6rem; flex-wrap: wrap; color: #e8dcd0;
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            transition: background 0.2s ease;
+        }
+        .section-header:hover { background: linear-gradient(135deg, #2a1a0a, #1a0f08); }
+        .section-header-right { display: flex; align-items: center; gap: 0.6rem; }
+        .section-arrow {
+            display: inline-block; font-size: 0.9rem; color: #c4956a;
+            transition: transform 0.25s ease;
+        }
+        .section-collapse.open .section-arrow { transform: rotate(90deg); }
+        .section-title {
+            font-size: 1.15rem; font-weight: 700; color: #c4956a;
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+        }
+        .section-stats { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+        .section-count {
+            background: rgba(0,0,0,0.35); padding: 0.2rem 0.7rem; border-radius: 20px;
+            font-size: 0.8rem; font-weight: 600; color: #e8dcd0;
+            font-family: 'IBM Plex Sans Arabic', sans-serif; direction: rtl;
+        }
+        .section-total {
+            background: rgba(0,0,0,0.35); padding: 0.2rem 0.7rem; border-radius: 20px;
+            font-size: 0.8rem; font-weight: 700; color: #d4873a;
+            font-family: 'IBM Plex Sans Arabic', sans-serif; direction: ltr;
+        }
+        .section-content {
+            display: none; padding: 0.9rem;
+            border-top: 1px solid #3d2a1a;
+        }
+        .section-collapse.open .section-content { display: block; }
+        .section-content .cards-grid { grid-template-columns: 1fr; }
+
+        @media (min-width: 640px) {
+            .section-content .cards-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+        }
 
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -157,16 +209,15 @@
         .cards-grid { display: grid; grid-template-columns: 1fr; gap: 0.9rem; }
 
         @media (min-width: 640px) {
-            .cards-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
             body { padding: 1.5rem; }
             .stat-number { font-size: 2.8rem; }
             .main-header h1 { font-size: 2rem; }
             .filtered-cards-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-            .stats-grid { gap: 1rem; }
+            .stats-grid { gap: 1rem; grid-template-columns: repeat(4, 1fr); }
         }
         @media (min-width: 1024px) { .cards-grid { gap: 1rem; } }
         @media (max-width: 600px) {
-            .stats-grid { grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
             .stat-card { padding: 0.6rem 0.3rem; }
             .stat-number { font-size: 1.6rem; }
             .stat-label { font-size: 0.6rem; }
@@ -185,6 +236,8 @@
         .transfer-card.status-pending:hover { border-color: #c4956a; background: #2a1a0a; }
         .transfer-card.status-objected { background: #0a1a12; border-color: #3a5a4a; }
         .transfer-card.status-objected:hover { border-color: #6aaa8a; background: #0f2a1a; }
+        .transfer-card.status-executed { background: #1a0a0a; border-color: #5a2a2a; }
+        .transfer-card.status-executed:hover { border-color: #8a3a3a; background: #2a1010; }
         .transfer-card.status-confirmed { background: #111111; border-color: #4a4a4a; }
         .transfer-card.status-confirmed:hover { border-color: #6a6a6a; background: #1a1a1a; }
 
@@ -206,7 +259,6 @@
             padding-right: 0.5rem; text-align: center; font-family: 'IBM Plex Sans Arabic', sans-serif;
         }
 
-        /* سطر التاريخين */
         .dates-row {
             display: flex; justify-content: center; align-items: center;
             flex-wrap: wrap; gap: 0.3rem; font-size: 0.9rem; font-weight: 600;
@@ -215,6 +267,26 @@
         }
         .dates-row .date-item { display: inline-block; white-space: nowrap; }
         .dates-row .date-sep { color: #6d4a2a; }
+
+        .objection-row {
+            display: flex; justify-content: center; align-items: center;
+            flex-wrap: wrap; gap: 0.3rem; font-size: 0.75rem; font-weight: 600;
+            color: #b89a7a; background: rgba(0,0,0,0.35); padding: 0.3rem 0.5rem;
+            border-radius: 6px; direction: ltr; text-align: center;
+            border: 1px dashed rgba(109, 74, 42, 0.4);
+        }
+        .objection-row .obj-item { display: inline-block; white-space: nowrap; }
+        .objection-row .obj-sep { color: #6d4a2a; }
+        .objection-row .obj-decision-reject { color: #c04a3a; }
+        .objection-row .obj-decision-accept { color: #4a8a6a; }
+
+        .objection-row.no-objection {
+            color: #7a7a7a;
+            border-color: rgba(122, 122, 122, 0.3);
+            background: rgba(0, 0, 0, 0.25);
+            font-weight: 500;
+            letter-spacing: 0.2px;
+        }
 
         .bottom-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.1rem; }
 
@@ -279,6 +351,9 @@
             .category-summary .summary-amount { font-size: 1.4rem; }
             .image-modal-container { width: 98%; height: 95vh; }
             .dates-row { font-size: 0.9rem; }
+            .objection-row { font-size: 0.7rem; }
+            .section-title { font-size: 1rem; }
+            .section-count, .section-total { font-size: 0.7rem; padding: 0.15rem 0.5rem; }
         }
         @media (max-width: 380px) {
             .amount-value-large { font-size: 1.4rem; }
@@ -308,12 +383,12 @@
         <div class="app-container">
             <div class="main-header">
                 <h1>مخالفات البلدية [1]</h1>
-                <p>المسجلة على حساب شركة سكني</p>
+                <p>المسجلة على حساب سكني</p>
             </div>
 
             <div class="stats-grid" id="statsGrid"></div>
 
-            <div class="cards-grid" id="violationsGrid"></div>
+            <div class="sections-wrapper" id="sectionsWrapper"></div>
 
             <div class="footer-company">
                 شركة سكني للمقاولات
@@ -344,7 +419,7 @@
     </div>
 
     <script>
-        const BASE_URL = 'https://engr-abdulrahman.github.io/Building_Viol1/';
+        const BASE_URL = 'https://engr-abdulrahman.github.io/Building_Viol2/';
 
         setTimeout(() => {
             const welcomeScreen = document.getElementById('welcomeScreen');
@@ -353,34 +428,36 @@
         }, 2600);
 
         const violations = [
-            { id: 1, fileName: "261126-127.png", violationNo: "V-10554127", description: "عدم وجود لوحة بمواقع البناء توضح بيانات الرخصة أو عدم صيانتها", dateIssued: "2026-11-26", lastObjection: "2027-01-31", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 2, fileName: "261126-128.png", violationNo: "V-10554128", description: "تهالك السور المؤقت وعدم صيانته", dateIssued: "2026-11-26", lastObjection: "2027-01-31", status: "معتمدة - مقبولة", amount: 1000 },
-            { id: 3, fileName: "261026-386.png", violationNo: "V-10532386", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2026-10-26", lastObjection: "2027-01-30", status: "معتمدة - مقبولة", amount: 2000 },
-            { id: 4, fileName: "261026-376.png", violationNo: "V-10532376", description: "عدم تنفيذ السور المؤقت حسب المواصفات والتعليمات البلدية", dateIssued: "2026-10-26", lastObjection: "2027-01-24", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 5, fileName: "261117-137.png", violationNo: "V-10416137", description: "تهالك السور المؤقت وعدم صيانته", dateIssued: "2026-11-17", lastObjection: "2027-01-22", status: "معتمدة - مقبولة", amount: 1000 },
-            { id: 6, fileName: "261117-183.png", violationNo: "V-10499183", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-11-17", lastObjection: "2027-01-22", status: "معتمدة - مقبولة", amount: 1000 },
-            { id: 7, fileName: "261012-817.png", violationNo: "V-9870817", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-10-12", lastObjection: "2026-12-17", status: "معتمدة - مقبولة", amount: 1000 },
-            { id: 8, fileName: "260918-107.png", violationNo: "V-9587107", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-09-18", lastObjection: "2026-11-26", status: "معتمدة - مقبولة", amount: 1000 },
-            { id: 9, fileName: "260914-580.png", violationNo: "V-9539580", description: "تهالك السور المؤقت وعدم صيانته", dateIssued: "2026-09-14", lastObjection: "2026-11-20", status: "معتمدة - مقبولة", amount: 1000 },
-            { id: 10, fileName: "260913-604.png", violationNo: "V-9585604", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-09-13", lastObjection: "2026-11-20", status: "معتمدة - مقبولة", amount: 1000 },
-            { id: 11, fileName: "260906-941.png", violationNo: "V-9467941", description: "التشوين خارج نطاق منطقة العمل المرخصة", dateIssued: "2026-09-06", lastObjection: "2026-11-07", status: "معتمدة - مقبولة", amount: 10000 },
-            { id: 12, fileName: "260819-766.png", violationNo: "V-9255766", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-08-19", lastObjection: "2026-10-26", status: "معتمدة - مقبولة", amount: 1000 },
-            { id: 13, fileName: "260819-779.png", violationNo: "V-9255779", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-08-19", lastObjection: "2026-10-22", status: "معتمدة - مقبولة", amount: 1000 },
-            { id: 14, fileName: "260819-423.png", violationNo: "V-9293423", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2026-08-19", lastObjection: "2026-10-22", status: "معتمدة - مقبولة", amount: 2000 },
-            { id: 15, fileName: "260819-417.png", violationNo: "V-9293417", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-08-19", lastObjection: "2026-10-22", status: "معتمدة - مقبولة", amount: 1000 },
-            { id: 16, fileName: "260817-730.png", violationNo: "V-9217730", description: "تهالك السور المؤقت وعدم صيانته", dateIssued: "2026-08-17", lastObjection: "2026-10-18", status: "معتمدة - مقبولة", amount: 1000 },
-            { id: 17, fileName: "260810-360.png", violationNo: "V-9062360", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2026-08-10", lastObjection: "2026-10-11", status: "معتمدة - مقبولة", amount: 2000 },
-            { id: 18, fileName: "260616-842.png", violationNo: "V-8352842", description: "تهالك السور المؤقت وعدم صيانته", dateIssued: "2026-06-16", lastObjection: "2026-08-29", status: "معتمدة - مقبولة", amount: 1000 },
-            { id: 19, fileName: "260616-841.png", violationNo: "V-8352841", description: "القاء أو عدم إزالة نفايات الهدم والبناء الناتجة عن أعمال الترميم أو البناء أو الهدم", dateIssued: "2026-06-16", lastObjection: "2026-08-29", status: "ملغاة – تم قبول الاعتراض", amount: 1000 },
-            { id: 20, fileName: "260407-974.png", violationNo: "V-7410974", description: "عدم وجود لوحة بمواقع البناء توضح بيانات الرخصة أو عدم صيانتها", dateIssued: "2026-04-07", lastObjection: "2026-07-04", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 21, fileName: "260407-191.png", violationNo: "V-7775191", description: "عدم تنفيذ السور المؤقت حسب المواصفات والتعليمات البلدية", dateIssued: "2026-04-07", lastObjection: "2026-07-04", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 22, fileName: "260330-841.png", violationNo: "V-7341841", description: "عدم نظافة موقع العمل أثناء العمل وبعد الانتهاء منه.", dateIssued: "2026-03-30", lastObjection: "2026-05-30", status: "معتمدة - مقبولة", amount: 0 },
-            { id: 23, fileName: "260129-490.png", violationNo: "V-6809490", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-01-29", lastObjection: "2026-05-11", status: "معتمدة - مقبولة", amount: 1000 },
-            { id: 24, fileName: "260129-488.png", violationNo: "V-6809488", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2026-01-29", lastObjection: "2026-05-11", status: "معتمدة - مقبولة", amount: 2000 },
-            { id: 25, fileName: "260125-923.png", violationNo: "V-6822923", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-01-25", lastObjection: "2026-05-08", status: "معتمدة - مقبولة", amount: 1000 },
-            { id: 26, fileName: "260223-705.png", violationNo: "V-7053705", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-02-23", lastObjection: "2026-05-01", status: "معتمدة - مقبولة", amount: 1000 },
-            { id: 27, fileName: "250625-778.png", violationNo: "V-4186778", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2025-06-25", lastObjection: "2025-08-25", status: "ملغاة – تم قبول الاعتراض", amount: 2000 }
+            { id: 1, fileName: "261126-127.png", violationNo: "V-10554127", section: "المشاريع", description: "عدم وجود لوحة بمواقع البناء توضح بيانات الرخصة أو عدم صيانتها", dateIssued: "2026-11-26", lastObjection: "2027-01-31", status: "معتمدة - مقبولة", amount: 0, objectionRequestNo: null, objectionRequestDate: null, objectionStatus: null, objectionDecision: null },
+            { id: 2, fileName: "261126-128.png", violationNo: "V-10554128", section: "المشاريع", description: "تهالك السور المؤقت وعدم صيانته", dateIssued: "2026-11-26", lastObjection: "2027-01-31", status: "معتمدة - مقبولة", amount: 1000, objectionRequestNo: null, objectionRequestDate: null, objectionStatus: null, objectionDecision: null },
+            { id: 3, fileName: "261026-386.png", violationNo: "V-10532386", section: "م. إبراهيم", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2026-10-26", lastObjection: "2027-01-30", status: "معتمدة - مقبولة", amount: 2000, objectionRequestNo: null, objectionRequestDate: null, objectionStatus: null, objectionDecision: null },
+            { id: 4, fileName: "261026-376.png", violationNo: "V-10532376", section: "م. إبراهيم", description: "عدم تنفيذ السور المؤقت حسب المواصفات والتعليمات البلدية", dateIssued: "2026-10-26", lastObjection: "2027-01-24", status: "معتمدة - مقبولة", amount: 0, objectionRequestNo: null, objectionRequestDate: null, objectionStatus: null, objectionDecision: null },
+            { id: 5, fileName: "261117-137.png", violationNo: "V-10416137", section: "م. إبراهيم", description: "تهالك السور المؤقت وعدم صيانته", dateIssued: "2026-11-17", lastObjection: "2027-01-22", status: "معتمدة - مقبولة", amount: 1000, objectionRequestNo: null, objectionRequestDate: null, objectionStatus: null, objectionDecision: null },
+            { id: 6, fileName: "261117-183.png", violationNo: "V-10499183", section: "م. إبراهيم", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-11-17", lastObjection: "2027-01-22", status: "معتمدة - مقبولة", amount: 1000, objectionRequestNo: null, objectionRequestDate: null, objectionStatus: null, objectionDecision: null },
+            { id: 7, fileName: "261012-817.png", violationNo: "V-9870817", section: "المشاريع", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-10-12", lastObjection: "2026-12-17", status: "معتمدة - مقبولة", amount: 1000, objectionRequestNo: null, objectionRequestDate: null, objectionStatus: null, objectionDecision: null },
+            { id: 8, fileName: "260918-107.png", violationNo: "V-9587107", section: "المشاريع", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-09-18", lastObjection: "2026-11-26", status: "معتمدة - مقبولة", amount: 1000, objectionRequestNo: "OBJ-1797711", objectionRequestDate: "2026-11-26", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "رفض طلب الاعتراض" },
+            { id: 9, fileName: "260914-580.png", violationNo: "V-9539580", section: "المشاريع", description: "تهالك السور المؤقت وعدم صيانته", dateIssued: "2026-09-14", lastObjection: "2026-11-20", status: "معتمدة - مقبولة", amount: 1000, objectionRequestNo: "OBJ-1792032", objectionRequestDate: "2026-11-20", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "رفض طلب الاعتراض" },
+            { id: 10, fileName: "260913-604.png", violationNo: "V-9585604", section: "المشاريع", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-09-13", lastObjection: "2026-11-20", status: "معتمدة - مقبولة", amount: 1000, objectionRequestNo: "OBJ-1740491", objectionRequestDate: "2026-10-18", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "رفض طلب الاعتراض" },
+            { id: 11, fileName: "260906-941.png", violationNo: "V-9467941", section: "م. إبراهيم", description: "التشوين خارج نطاق منطقة العمل المرخصة", dateIssued: "2026-09-06", lastObjection: "2026-11-07", status: "معتمدة - مقبولة", amount: 10000, objectionRequestNo: "OBJ-1771354", objectionRequestDate: "2026-11-05", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "رفض طلب الاعتراض" },
+            { id: 12, fileName: "260819-766.png", violationNo: "V-9255766", section: "المشاريع", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-08-19", lastObjection: "2026-10-26", status: "ملغية-تم الرفع للتنفيذ", amount: 1000, objectionRequestNo: "OBJ-1749850", objectionRequestDate: "2026-10-26", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "رفض طلب الاعتراض" },
+            { id: 13, fileName: "260819-779.png", violationNo: "V-9255779", section: "المشاريع", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-08-19", lastObjection: "2026-10-22", status: "ملغية-تم الرفع للتنفيذ", amount: 1000, objectionRequestNo: "OBJ-1744373", objectionRequestDate: "2026-10-22", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "رفض طلب الاعتراض" },
+            { id: 14, fileName: "260819-423.png", violationNo: "V-9293423", section: "المشاريع", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2026-08-19", lastObjection: "2026-10-22", status: "ملغية-تم الرفع للتنفيذ", amount: 2000, objectionRequestNo: "OBJ-1744367", objectionRequestDate: "2026-10-22", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "رفض طلب الاعتراض" },
+            { id: 15, fileName: "260819-417.png", violationNo: "V-9293417", section: "المشاريع", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-08-19", lastObjection: "2026-10-22", status: "ملغية-تم الرفع للتنفيذ", amount: 1000, objectionRequestNo: "OBJ-1744369", objectionRequestDate: "2026-10-22", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "رفض طلب الاعتراض" },
+            { id: 16, fileName: "260817-730.png", violationNo: "V-9217730", section: "المشاريع", description: "تهالك السور المؤقت وعدم صيانته", dateIssued: "2026-08-17", lastObjection: "2026-10-18", status: "ملغية-تم الرفع للتنفيذ", amount: 1000, objectionRequestNo: null, objectionRequestDate: null, objectionStatus: null, objectionDecision: null },
+            { id: 17, fileName: "260810-360.png", violationNo: "V-9062360", section: "المشاريع", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2026-08-10", lastObjection: "2026-10-11", status: "ملغية-تم الرفع للتنفيذ", amount: 2000, objectionRequestNo: "OBJ-1731351", objectionRequestDate: "2026-10-11", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "رفض طلب الاعتراض" },
+            { id: 18, fileName: "260616-842.png", violationNo: "V-8352842", section: "م. إبراهيم", description: "تهالك السور المؤقت وعدم صيانته", dateIssued: "2026-06-16", lastObjection: "2026-08-29", status: "ملغية-تم الرفع للتنفيذ", amount: 1000, objectionRequestNo: "OBJ-1670655", objectionRequestDate: "2026-08-27", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "رفض طلب الاعتراض" },
+            { id: 19, fileName: "260616-841.png", violationNo: "V-8352841", section: "م. إبراهيم", description: "القاء أو عدم إزالة نفايات الهدم والبناء الناتجة عن أعمال الترميم أو البناء أو الهدم", dateIssued: "2026-06-16", lastObjection: "2026-08-29", status: "ملغاة – تم قبول الاعتراض", amount: 1000, objectionRequestNo: "OBJ-1671431", objectionRequestDate: "2026-08-27", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "قبول الاعتراض وإلغاء المخالفة" },
+            { id: 20, fileName: "260407-974.png", violationNo: "V-7410974", section: "م. إبراهيم", description: "عدم وجود لوحة بمواقع البناء توضح بيانات الرخصة أو عدم صيانتها", dateIssued: "2026-04-07", lastObjection: "2026-07-04", status: "معتمدة - مقبولة", amount: 0, objectionRequestNo: null, objectionRequestDate: null, objectionStatus: null, objectionDecision: null },
+            { id: 21, fileName: "260407-191.png", violationNo: "V-7775191", section: "م. إبراهيم", description: "عدم تنفيذ السور المؤقت حسب المواصفات والتعليمات البلدية", dateIssued: "2026-04-07", lastObjection: "2026-07-04", status: "معتمدة - مقبولة", amount: 0, objectionRequestNo: null, objectionRequestDate: null, objectionStatus: null, objectionDecision: null },
+            { id: 22, fileName: "260330-841.png", violationNo: "V-7341841", section: "المشاريع", description: "عدم نظافة موقع العمل أثناء العمل وبعد الانتهاء منه.", dateIssued: "2026-03-30", lastObjection: "2026-05-30", status: "معتمدة - مقبولة", amount: 0, objectionRequestNo: "OBJ-1451505", objectionRequestDate: "2026-04-20", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "رفض طلب الاعتراض" },
+            { id: 23, fileName: "260129-490.png", violationNo: "V-6809490", section: "المشاريع", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-01-29", lastObjection: "2026-05-11", status: "ملغية-تم الرفع للتنفيذ", amount: 1000, objectionRequestNo: "OBJ-1455943", objectionRequestDate: "2026-04-22", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "رفض طلب الاعتراض" },
+            { id: 24, fileName: "260129-488.png", violationNo: "V-6809488", section: "المشاريع", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2026-01-29", lastObjection: "2026-05-11", status: "ملغية-تم الرفع للتنفيذ", amount: 2000, objectionRequestNo: "OBJ-1450699", objectionRequestDate: "2026-04-20", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "رفض طلب الاعتراض" },
+            { id: 25, fileName: "260125-923.png", violationNo: "V-6822923", section: "م. إبراهيم", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-01-25", lastObjection: "2026-05-08", status: "ملغية-تم الرفع للتنفيذ", amount: 1000, objectionRequestNo: "OBJ-1418903", objectionRequestDate: "2026-03-28", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "رفض طلب الاعتراض" },
+            { id: 26, fileName: "260223-705.png", violationNo: "V-7053705", section: "م. إبراهيم", description: "تخزين مواد البناء و وضع المعدات و القيام بأعمال ورش البناء خارج حدود السور المؤقت", dateIssued: "2026-02-23", lastObjection: "2026-05-01", status: "ملغية-تم الرفع للتنفيذ", amount: 1000, objectionRequestNo: "OBJ-1404096", objectionRequestDate: "2026-03-08", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "رفض طلب الاعتراض" },
+            { id: 27, fileName: "250625-778.png", violationNo: "V-4186778", section: "المشاريع", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2025-06-25", lastObjection: "2025-08-25", status: "ملغاة – تم قبول الاعتراض", amount: 2000, objectionRequestNo: "OBJ-1080573", objectionRequestDate: "2025-06-29", objectionStatus: "منتهي-تم تنفيذ قرار اللجنة", objectionDecision: "قبول الاعتراض وإلغاء المخالفة" }
         ];
+
+        const SECTIONS_ORDER = ["المشاريع", "م. إبراهيم"];
 
         function calculateRemainingDays(dateString) {
             const today = new Date(); today.setHours(0,0,0,0);
@@ -391,6 +468,7 @@
 
         function getRemainingText(dateString, status) {
             if (status === "ملغاة – تم قبول الاعتراض") return { text: "✅ تم قبول الاعتراض - ملغاة", class: "success" };
+            if (status === "ملغية-تم الرفع للتنفيذ") return { text: "🔴 ملغية - تم الرفع للتنفيذ", class: "urgent" };
             const days = calculateRemainingDays(dateString);
             if (days < 0) return { text: "⏰ التاريخ مضى", class: "expired" };
             if (days === 0) return { text: "⏳ اليوم آخر يوم!", class: "urgent" };
@@ -399,15 +477,27 @@
         }
 
         function getStatusCardClass(status) {
-            const map = { "معتمدة - مقبولة": "status-pending", "ملغاة – تم قبول الاعتراض": "status-objected" };
+            const map = {
+                "معتمدة - مقبولة": "status-pending",
+                "ملغاة – تم قبول الاعتراض": "status-objected",
+                "ملغية-تم الرفع للتنفيذ": "status-executed"
+            };
             return map[status] || "status-pending";
         }
         function getStatusColor(status) {
-            const map = { "معتمدة - مقبولة": "#d4873a", "ملغاة – تم قبول الاعتراض": "#4a8a6a" };
+            const map = {
+                "معتمدة - مقبولة": "#d4873a",
+                "ملغاة – تم قبول الاعتراض": "#4a8a6a",
+                "ملغية-تم الرفع للتنفيذ": "#c04a3a"
+            };
             return map[status] || "#8a6040";
         }
         function getStatusEmoji(status) {
-            const map = { "معتمدة - مقبولة": "🟠", "ملغاة – تم قبول الاعتراض": "🟢" };
+            const map = {
+                "معتمدة - مقبولة": "🟠",
+                "ملغاة – تم قبول الاعتراض": "🟢",
+                "ملغية-تم الرفع للتنفيذ": "🔴"
+            };
             return map[status] || "⚪";
         }
 
@@ -420,9 +510,11 @@
         function getStatusStats() {
             const accepted = violations.filter(v => v.status === "معتمدة - مقبولة");
             const cancelled = violations.filter(v => v.status === "ملغاة – تم قبول الاعتراض");
+            const executed = violations.filter(v => v.status === "ملغية-تم الرفع للتنفيذ");
             return {
                 accepted: { count: accepted.length, total: accepted.reduce((s,v)=>s+v.amount,0) },
                 cancelled: { count: cancelled.length, total: cancelled.reduce((s,v)=>s+v.amount,0) },
+                executed: { count: executed.length, total: executed.reduce((s,v)=>s+v.amount,0) },
                 total: { count: violations.length, total: violations.reduce((s,v)=>s+v.amount,0) }
             };
         }
@@ -441,12 +533,31 @@
                     <span class="stat-number">${stats.cancelled.count}</span>
                     <span class="stat-sub">${formatAmount(stats.cancelled.total)}</span>
                 </div>
+                <div class="stat-card executed">
+                    <span class="stat-label">🔴 ملغية-تم الرفع للتنفيذ</span>
+                    <span class="stat-number">${stats.executed.count}</span>
+                    <span class="stat-sub">${formatAmount(stats.executed.total)}</span>
+                </div>
                 <div class="stat-card confirmed">
                     <span class="stat-label">📋 إجمالي المخالفات</span>
                     <span class="stat-number">${stats.total.count}</span>
                     <span class="stat-sub">${formatAmount(stats.total.total)}</span>
                 </div>
             `;
+        }
+
+        function buildObjectionRowHtml(v) {
+            if (v.objectionRequestNo) {
+                const decisionClass = v.objectionDecision === 'قبول الاعتراض وإلغاء المخالفة' ? 'obj-decision-accept' : 'obj-decision-reject';
+                return `<div class="objection-row">
+                    <span class="obj-item">📩 ${v.objectionRequestNo}</span>
+                    <span class="obj-sep">|</span>
+                    <span class="obj-item">${v.objectionRequestDate || '—'}</span>
+                    <span class="obj-sep">|</span>
+                    <span class="obj-item ${decisionClass}">${v.objectionDecision || '—'}</span>
+                </div>`;
+            }
+            return `<div class="objection-row no-objection">لا يوجد طلبات اعتراض</div>`;
         }
 
         function showFilteredByStatus(status) {
@@ -461,6 +572,7 @@
             } else {
                 const cardsHtml = filtered.map(v => {
                     const remaining = getRemainingText(v.lastObjection, v.status);
+                    const objHtml = buildObjectionRowHtml(v);
                     return `
                         <div class="filtered-card">
                             <div class="row">
@@ -469,6 +581,7 @@
                             </div>
                             <div class="filtered-desc">${v.description}</div>
                             <div class="filtered-dates">رصد: ${formatDate(v.dateIssued)} | آخر اعتراض: ${formatDate(v.lastObjection)}</div>
+                            ${objHtml}
                             <div class="row">
                                 <span style="background:#050302; padding:0.1rem 0.5rem; border-radius:12px; color:${getStatusColor(v.status)}; font-size:0.7rem; font-weight:600;">${getStatusEmoji(v.status)} ${v.status}</span>
                                 <span style="font-size:0.65rem; color:#b89a7a;">${remaining.text}</span>
@@ -510,66 +623,117 @@
             setTimeout(() => { if (!imageModal.classList.contains('active')) img.src = ''; }, 300);
         }
 
-        function renderViolationCards() {
-            const grid = document.getElementById('violationsGrid'); if (!grid) return;
-            grid.innerHTML = '';
-            // الترتيب: الأحدث تاريخ رصد أولاً، والأقدم أخيراً
-            const sorted = [...violations].sort((a, b) => {
-                if (a.dateIssued === b.dateIssued) return b.id - a.id;
-                return new Date(b.dateIssued) - new Date(a.dateIssued);
-            });
-            sorted.forEach(v => {
-                const card = document.createElement('div');
-                card.className = `transfer-card ${getStatusCardClass(v.status)}`;
-                const remaining = getRemainingText(v.lastObjection, v.status);
-                const statusColor = getStatusColor(v.status);
-                const statusEmoji = getStatusEmoji(v.status);
+        function buildViolationCard(v) {
+            const card = document.createElement('div');
+            card.className = `transfer-card ${getStatusCardClass(v.status)}`;
+            const remaining = getRemainingText(v.lastObjection, v.status);
+            const statusColor = getStatusColor(v.status);
+            const statusEmoji = getStatusEmoji(v.status);
 
-                const cardHeader = document.createElement('div'); cardHeader.className = 'card-header';
-                const amountDiv = document.createElement('div'); amountDiv.className = 'amount-top';
-                const amountSpan = document.createElement('span'); amountSpan.className = 'amount-value-large';
-                amountSpan.textContent = formatAmount(v.amount); amountDiv.appendChild(amountSpan);
-                const serialSpan = document.createElement('div'); serialSpan.className = 'serial-number';
-                serialSpan.textContent = v.violationNo;
-                cardHeader.appendChild(amountDiv); cardHeader.appendChild(serialSpan);
+            const cardHeader = document.createElement('div'); cardHeader.className = 'card-header';
+            const amountDiv = document.createElement('div'); amountDiv.className = 'amount-top';
+            const amountSpan = document.createElement('span'); amountSpan.className = 'amount-value-large';
+            amountSpan.textContent = formatAmount(v.amount); amountDiv.appendChild(amountSpan);
+            const serialSpan = document.createElement('div'); serialSpan.className = 'serial-number';
+            serialSpan.textContent = v.violationNo;
+            cardHeader.appendChild(amountDiv); cardHeader.appendChild(serialSpan);
 
-                const descDiv = document.createElement('div'); descDiv.className = 'desc-value'; descDiv.textContent = v.description;
+            const descDiv = document.createElement('div'); descDiv.className = 'desc-value'; descDiv.textContent = v.description;
 
-                // سطر التواريخ: رصد | آخر اعتراض
-                const datesRow = document.createElement('div'); datesRow.className = 'dates-row';
-                datesRow.innerHTML = `<span class="date-item">رصد: ${formatDate(v.dateIssued)}</span><span class="date-sep">|</span><span class="date-item">آخر اعتراض: ${formatDate(v.lastObjection)}</span>`;
+            const datesRow = document.createElement('div'); datesRow.className = 'dates-row';
+            datesRow.innerHTML = `<span class="date-item">رصد: ${formatDate(v.dateIssued)}</span><span class="date-sep">|</span><span class="date-item">آخر اعتراض: ${formatDate(v.lastObjection)}</span>`;
 
-                const bottomRow = document.createElement('div'); bottomRow.className = 'bottom-row';
-                const statusSpan = document.createElement('span'); statusSpan.className = 'status-value';
-                statusSpan.innerHTML = `${statusEmoji} ${v.status}`;
-                statusSpan.style.color = statusColor; statusSpan.style.fontWeight = '700'; statusSpan.style.cursor = 'pointer';
-                statusSpan.addEventListener('click', e => { e.stopPropagation(); showFilteredByStatus(v.status); });
-                bottomRow.appendChild(statusSpan);
+            const bottomRow = document.createElement('div'); bottomRow.className = 'bottom-row';
+            const statusSpan = document.createElement('span'); statusSpan.className = 'status-value';
+            statusSpan.innerHTML = `${statusEmoji} ${v.status}`;
+            statusSpan.style.color = statusColor; statusSpan.style.fontWeight = '700'; statusSpan.style.cursor = 'pointer';
+            statusSpan.addEventListener('click', e => { e.stopPropagation(); showFilteredByStatus(v.status); });
+            bottomRow.appendChild(statusSpan);
 
-                card.appendChild(cardHeader); card.appendChild(descDiv); card.appendChild(datesRow); card.appendChild(bottomRow);
+            card.appendChild(cardHeader);
+            card.appendChild(descDiv);
+            card.appendChild(datesRow);
 
-                // الصورة المصغرة (fileName مستخدم هنا فقط)
-                if (v.fileName) {
-                    const thumb = document.createElement('div'); thumb.className = 'thumbnail-container';
-                    const img = document.createElement('img'); img.src = BASE_URL + v.fileName; img.alt = `صورة ${v.violationNo}`; img.loading = 'lazy';
-                    const overlay = document.createElement('span'); overlay.className = 'overlay-icon'; overlay.textContent = '🔍 اضغط للتكبير';
-                    thumb.appendChild(img); thumb.appendChild(overlay);
-                    thumb.addEventListener('click', e => { e.stopPropagation(); showImageModal(v.fileName, v.id, v.description, v.dateIssued); });
-                    card.appendChild(thumb);
+            const objWrapper = document.createElement('div');
+            objWrapper.innerHTML = buildObjectionRowHtml(v);
+            card.appendChild(objWrapper.firstElementChild);
+
+            card.appendChild(bottomRow);
+
+            if (v.fileName) {
+                const thumb = document.createElement('div'); thumb.className = 'thumbnail-container';
+                const img = document.createElement('img'); img.src = BASE_URL + v.fileName; img.alt = `صورة ${v.violationNo}`; img.loading = 'lazy';
+                const overlay = document.createElement('span'); overlay.className = 'overlay-icon'; overlay.textContent = '🔍 اضغط للتكبير';
+                thumb.appendChild(img); thumb.appendChild(overlay);
+                thumb.addEventListener('click', e => { e.stopPropagation(); showImageModal(v.fileName, v.id, v.description, v.dateIssued); });
+                card.appendChild(thumb);
+            } else {
+                const noImg = document.createElement('div'); noImg.className = 'no-image-container'; noImg.textContent = '🖼️ لا توجد صورة للمخالفة';
+                card.appendChild(noImg);
+            }
+
+            const remainingSpan = document.createElement('span');
+            remainingSpan.className = `remaining-time ${remaining.class}`;
+            remainingSpan.textContent = remaining.text;
+            card.appendChild(remainingSpan);
+
+            return card;
+        }
+
+        function renderSections() {
+            const wrapper = document.getElementById('sectionsWrapper');
+            if (!wrapper) return;
+            wrapper.innerHTML = '';
+
+            SECTIONS_ORDER.forEach(sectionName => {
+                const sectionViolations = violations
+                    .filter(v => v.section === sectionName)
+                    .sort((a, b) => {
+                        if (a.dateIssued === b.dateIssued) return b.id - a.id;
+                        return new Date(b.dateIssued) - new Date(a.dateIssued);
+                    });
+
+                const totalAmount = sectionViolations.reduce((s,v)=>s+v.amount,0);
+
+                const collapse = document.createElement('div');
+                collapse.className = 'section-collapse'; // مطوي افتراضياً (بدون open)
+
+                const header = document.createElement('button');
+                header.type = 'button';
+                header.className = 'section-header';
+                header.innerHTML = `
+                    <span class="section-header-right">
+                        <span class="section-arrow">▶</span>
+                        <span class="section-title">${sectionName}</span>
+                    </span>
+                    <span class="section-stats">
+                        <span class="section-count">📌 ${sectionViolations.length} مخالفة</span>
+                        <span class="section-total">${formatAmount(totalAmount)}</span>
+                    </span>
+                `;
+
+                const content = document.createElement('div');
+                content.className = 'section-content';
+
+                const grid = document.createElement('div');
+                grid.className = 'cards-grid';
+
+                if (sectionViolations.length === 0) {
+                    grid.innerHTML = '<div style="background:#0f0805; padding:1.5rem; border-radius:8px; text-align:center;">لا توجد مخالفات في هذا القسم</div>';
                 } else {
-                    const noImg = document.createElement('div'); noImg.className = 'no-image-container'; noImg.textContent = '🖼️ لا توجد صورة للمخالفة';
-                    card.appendChild(noImg);
+                    sectionViolations.forEach(v => grid.appendChild(buildViolationCard(v)));
                 }
 
-                // نقل "باقي كم يوم" تحت الصورة المصغرة
-                const remainingSpan = document.createElement('span');
-                remainingSpan.className = `remaining-time ${remaining.class}`;
-                remainingSpan.textContent = remaining.text;
-                card.appendChild(remainingSpan);
+                content.appendChild(grid);
 
-                grid.appendChild(card);
+                header.addEventListener('click', () => {
+                    collapse.classList.toggle('open');
+                });
+
+                collapse.appendChild(header);
+                collapse.appendChild(content);
+                wrapper.appendChild(collapse);
             });
-            if (violations.length === 0) grid.innerHTML = '<div style="background:#0f0805; padding:1.5rem; border-radius:8px; text-align:center;">لا توجد مخالفات مسجلة حالياً</div>';
         }
 
         function setupModalEvents() {
@@ -587,7 +751,7 @@
             });
         }
 
-        function init() { renderStats(); renderViolationCards(); setupModalEvents(); }
+        function init() { renderStats(); renderSections(); setupModalEvents(); }
     </script>
 </body>
 </html>
