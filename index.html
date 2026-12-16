@@ -206,7 +206,6 @@
             padding-right: 0.5rem; text-align: center; font-family: 'IBM Plex Sans Arabic', sans-serif;
         }
 
-        /* سطر التاريخين */
         .dates-row {
             display: flex; justify-content: center; align-items: center;
             flex-wrap: wrap; gap: 0.3rem; font-size: 0.9rem; font-weight: 600;
@@ -262,6 +261,79 @@
             font-size: 0.75rem; font-weight: 500; font-family: 'IBM Plex Sans Arabic', sans-serif;
             cursor: default; opacity: 0.7;
         }
+
+        /* ====== ملاحظات المخالفة ====== */
+        .note-container {
+            margin-top: 0.35rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .note-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #b89a7a;
+            letter-spacing: 0.2px;
+        }
+        .note-textarea {
+            width: 100%;
+            min-height: 48px;
+            resize: vertical;
+            background: #0a0604;
+            color: #e8dcd0;
+            border: 1px solid #3d2a1a;
+            border-radius: 6px;
+            padding: 0.45rem 0.6rem;
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .note-textarea::placeholder { color: #6b5847; }
+        .note-textarea:focus {
+            outline: none;
+            border-color: #c4956a;
+            box-shadow: 0 0 0 2px rgba(196, 149, 106, 0.15);
+        }
+        .note-saved-indicator {
+            font-size: 0.65rem;
+            color: #5aaa7a;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            align-self: flex-end;
+        }
+        .note-saved-indicator.show { opacity: 1; }
+
+        /* ====== زر تصدير CSV ====== */
+        .export-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: linear-gradient(135deg, #2a1a0a, #1a0f08);
+            color: #d4873a;
+            border: 1px solid #8a6040;
+            border-radius: 8px;
+            padding: 0.55rem 1.2rem;
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+        }
+        .export-btn:hover {
+            border-color: #c4956a;
+            background: linear-gradient(135deg, #3a2510, #2a1a0a);
+            transform: translateY(-1px);
+        }
+        .export-btn:active { transform: translateY(0); }
+
+        .export-bar {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.2rem;
+        }
+
         .footer-company {
             margin-top: 2rem; text-align: center; font-size: 0.85rem; background: #0f0805;
             padding: 0.8rem; border-radius: 10px; color: #a07a5a;
@@ -313,6 +385,11 @@
 
             <div class="stats-grid" id="statsGrid"></div>
 
+            <!-- زر تصدير الملاحظات CSV -->
+            <div class="export-bar">
+                <button class="export-btn" id="exportCsvBtn">⬇️ تصدير الملاحظات (CSV)</button>
+            </div>
+
             <div class="cards-grid" id="violationsGrid"></div>
 
             <div class="footer-company">
@@ -345,6 +422,7 @@
 
     <script>
         const BASE_URL = 'https://engr-abdulrahman.github.io/Building_Viol1/';
+        const NOTES_STORAGE_KEY = 'violations_notes_v1';
 
         setTimeout(() => {
             const welcomeScreen = document.getElementById('welcomeScreen');
@@ -382,6 +460,76 @@
             { id: 27, fileName: "250625-778.png", violationNo: "V-4186778", description: "عدم تركيب السور المؤقت للمواقع الإنشائية", dateIssued: "2025-06-25", lastObjection: "2025-08-25", status: "ملغاة – تم قبول الاعتراض", amount: 2000 }
         ];
 
+        /* ========== إدارة الملاحظات في localStorage ========== */
+        function loadNotes() {
+            try {
+                const raw = localStorage.getItem(NOTES_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                console.warn('تعذر قراءة الملاحظات المخزنة:', e);
+                return {};
+            }
+        }
+
+        function saveNote(violationNo, noteText) {
+            const notes = loadNotes();
+            if (noteText && noteText.trim() !== '') {
+                notes[violationNo] = noteText.trim();
+            } else {
+                delete notes[violationNo];
+            }
+            try {
+                localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
+            } catch (e) {
+                console.warn('تعذر حفظ الملاحظة:', e);
+            }
+        }
+
+        function getNote(violationNo) {
+            const notes = loadNotes();
+            return notes[violationNo] || '';
+        }
+
+        /* ========== تصدير CSV ========== */
+        function exportNotesToCSV() {
+            const notes = loadNotes();
+            const rows = [['رقم المخالفة', 'الملاحظة']];
+            violations.forEach(v => {
+                const note = notes[v.violationNo] || '';
+                if (note) {
+                    rows.push([v.violationNo, note]);
+                }
+            });
+
+            if (rows.length === 1) {
+                alert('لا توجد ملاحظات مكتوبة للتصدير.');
+                return;
+            }
+
+            const csvContent = rows.map(row =>
+                row.map(cell => {
+                    const s = String(cell ?? '');
+                    if (s.includes(',') || s.includes('"') || s.includes('\n') || s.includes('\r')) {
+                        return '"' + s.replace(/"/g, '""') + '"';
+                    }
+                    return s;
+                }).join(',')
+            ).join('\r\n');
+
+            const BOM = '\uFEFF';
+            const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            link.href = url;
+            link.download = `ملاحظات_المخالفات_${dateStr}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        /* ========== الدوال الأصلية ========== */
         function calculateRemainingDays(dateString) {
             const today = new Date(); today.setHours(0,0,0,0);
             const targetDate = new Date(dateString); targetDate.setHours(0,0,0,0);
@@ -513,7 +661,6 @@
         function renderViolationCards() {
             const grid = document.getElementById('violationsGrid'); if (!grid) return;
             grid.innerHTML = '';
-            // الترتيب: الأحدث تاريخ رصد أولاً، والأقدم أخيراً
             const sorted = [...violations].sort((a, b) => {
                 if (a.dateIssued === b.dateIssued) return b.id - a.id;
                 return new Date(b.dateIssued) - new Date(a.dateIssued);
@@ -535,7 +682,6 @@
 
                 const descDiv = document.createElement('div'); descDiv.className = 'desc-value'; descDiv.textContent = v.description;
 
-                // سطر التواريخ: رصد | آخر اعتراض
                 const datesRow = document.createElement('div'); datesRow.className = 'dates-row';
                 datesRow.innerHTML = `<span class="date-item">رصد: ${formatDate(v.dateIssued)}</span><span class="date-sep">|</span><span class="date-item">آخر اعتراض: ${formatDate(v.lastObjection)}</span>`;
 
@@ -548,7 +694,6 @@
 
                 card.appendChild(cardHeader); card.appendChild(descDiv); card.appendChild(datesRow); card.appendChild(bottomRow);
 
-                // الصورة المصغرة (fileName مستخدم هنا فقط)
                 if (v.fileName) {
                     const thumb = document.createElement('div'); thumb.className = 'thumbnail-container';
                     const img = document.createElement('img'); img.src = BASE_URL + v.fileName; img.alt = `صورة ${v.violationNo}`; img.loading = 'lazy';
@@ -561,7 +706,37 @@
                     card.appendChild(noImg);
                 }
 
-                // نقل "باقي كم يوم" تحت الصورة المصغرة
+                /* ====== حقل الملاحظة ====== */
+                const noteContainer = document.createElement('div');
+                noteContainer.className = 'note-container';
+
+                const noteLabel = document.createElement('label');
+                noteLabel.className = 'note-label';
+                noteLabel.textContent = '📝 ملاحظة:';
+                noteLabel.htmlFor = `note-${v.violationNo}`;
+
+                const noteTextarea = document.createElement('textarea');
+                noteTextarea.className = 'note-textarea';
+                noteTextarea.id = `note-${v.violationNo}`;
+                noteTextarea.placeholder = 'اكتب ملاحظتك هنا...';
+                noteTextarea.value = getNote(v.violationNo);
+
+                const savedIndicator = document.createElement('span');
+                savedIndicator.className = 'note-saved-indicator';
+                savedIndicator.textContent = '✓ تم الحفظ';
+                let savedTimeout = null;
+                noteTextarea.addEventListener('input', () => {
+                    saveNote(v.violationNo, noteTextarea.value);
+                    savedIndicator.classList.add('show');
+                    if (savedTimeout) clearTimeout(savedTimeout);
+                    savedTimeout = setTimeout(() => savedIndicator.classList.remove('show'), 1500);
+                });
+
+                noteContainer.appendChild(noteLabel);
+                noteContainer.appendChild(noteTextarea);
+                noteContainer.appendChild(savedIndicator);
+                card.appendChild(noteContainer);
+
                 const remainingSpan = document.createElement('span');
                 remainingSpan.className = `remaining-time ${remaining.class}`;
                 remainingSpan.textContent = remaining.text;
@@ -587,7 +762,17 @@
             });
         }
 
-        function init() { renderStats(); renderViolationCards(); setupModalEvents(); }
+        function setupExportEvent() {
+            const btn = document.getElementById('exportCsvBtn');
+            if (btn) btn.addEventListener('click', exportNotesToCSV);
+        }
+
+        function init() {
+            renderStats();
+            renderViolationCards();
+            setupModalEvents();
+            setupExportEvent();
+        }
     </script>
 </body>
 </html>
